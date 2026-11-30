@@ -4,6 +4,7 @@
   const script = document.currentScript;
   const root = new URL('./', script.src);
   const config = window.JASPER_CONFIG || {};
+  document.querySelectorAll('#main-menu a[href="about.html"]').forEach(link => { link.textContent = 'About David'; });
   const menuButton = document.querySelector('.menu-toggle');
   const menu = document.querySelector('#main-menu');
   if (menuButton && menu) {
