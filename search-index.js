@@ -18,7 +18,7 @@ window.JASPER_SEARCH_INDEX = [
   {
     "path": "issues.html",
     "title": "Overarching Issues",
-    "text": "The most important issues for residents vary largely by where they live. Extremely diverse While most residents live in UBC, either in the UBC UNA area or University Endowment Lands, others live in water access areas of Pitt Lake, or Indian Arm, in Islands in Howe Sound and the Fraser River, and in small communities along Howe Sound. Vary from location-based concerns such as waterfront damage from the wakes of large boats to fire protection for those without service, to issues of land-use, affordable housing and transportation in the UBC areas."
+    "text": "The most important issues for residents vary largely by where they live. Electoral Area A is extremely diverse. While most residents live in the UBC area, either in the University Neighbourhoods Association (UNA) area or the University Endowment Lands, others live in water-access communities around Pitt Lake and Indian Arm, on islands in Howe Sound and the Fraser River, and in small communities along Howe Sound. Residents’ concerns range from waterfront damage caused by the wakes of large boats and fire protection for communities without service to land use, affordable housing and transportation in the UBC area."
   },
   {
     "path": "housing-affordability.html",
