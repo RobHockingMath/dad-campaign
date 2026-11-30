@@ -7,6 +7,12 @@
   document.querySelectorAll('#main-menu a[href="about.html"]').forEach(link => { link.textContent = 'About David'; });
   document.querySelectorAll('#main-menu a[href="neighbourhood.html"]').forEach(link => { link.textContent = 'What is Electoral Area A?'; });
   document.querySelectorAll('#main-menu a[href="issues.html"]').forEach(link => { link.textContent = 'Overarching Issues'; });
+  document.querySelectorAll('#main-menu a[href="resources.html"]').forEach(link => link.closest('li').remove());
+  document.querySelectorAll('#main-menu a[href="index.html"]').forEach(link => { link.textContent = 'Newsletters (UBC/UEL) and Bulletins'; });
+  document.querySelectorAll('.widget-column .widget').forEach(widget => {
+    if (widget.querySelector('.search-form')) { const label = widget.querySelector('label'); if (label) label.textContent = 'Search the website'; return; }
+    widget.remove();
+  });
   const menuButton = document.querySelector('.menu-toggle');
   const menu = document.querySelector('#main-menu');
   if (menuButton && menu) {
@@ -54,7 +60,7 @@
     const q = value.trim().slice(0, 200);
     results.replaceChildren();
     if (!q) {
-      status.textContent = 'Enter a word or phrase to search Jasper’s pages and stories.';
+      status.textContent = 'Enter a word or phrase to search pages and newsletters.';
       return;
     }
     const words = q.toLocaleLowerCase().split(/\s+/);
@@ -62,7 +68,7 @@
       (item.title + ' ' + item.text).toLocaleLowerCase().includes(word)));
     status.textContent = matches.length
       ? `${matches.length} result${matches.length === 1 ? '' : 's'} for “${q}”`
-      : `No results for “${q}”. Try “walk”, “Jasper”, or “treats”.`;
+      : `No results for “${q}”. Try “transit”, “climate”, or “newsletter”.`;
     for (const item of matches) {
       const li = document.createElement('li');
       const h2 = document.createElement('h2');
