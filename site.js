@@ -6,6 +6,7 @@
   const config = window.JASPER_CONFIG || {};
   document.querySelectorAll('#main-menu a[href="about.html"]').forEach(link => { link.textContent = 'About David'; });
   document.querySelectorAll('#main-menu a[href="neighbourhood.html"]').forEach(link => { link.textContent = 'What is Electoral Area A?'; });
+  document.querySelectorAll('#main-menu a[href="issues.html"]').forEach(link => { link.textContent = 'Overarching Issues'; });
   const menuButton = document.querySelector('.menu-toggle');
   const menu = document.querySelector('#main-menu');
   if (menuButton && menu) {
