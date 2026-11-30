@@ -12,8 +12,8 @@ window.JASPER_SEARCH_INDEX = [
   },
   {
     "path": "neighbourhood.html",
-    "title": "What is Jasper’s neighbourhood?",
-    "text": "Jasper’s neighbourhood is the collection of paths, gardens, doorsteps, and familiar faces that make up his daily world. Its boundaries are informal and are occasionally extended when somebody suggests a longer walk. The area includes several places of particular importance: The front gate, where every outing begins with great optimism. The shady path, which offers an excellent selection of smells. The little patch of grass where Jasper likes to watch the world go by. The kitchen, a centre of considerable economic activity. The sofa, currently the subject of an ongoing space-sharing agreement. Jasper’s local patch — room for a neighbourhood photograph or map. What connects these places is the company along the way. Jasper is in favour of a neighbourhood where people have time to stop, dogs have room to walk, and nobody feels left out."
+    "title": "What is Electoral Area A?",
+    "text": "Electoral Area A comprises the unincorporated parts of the Metro Vancouver Regional District. The largest communities within Electoral Area A are the University Endowment Lands (UEL) and the UBC academic areas and the University Neighbourhoods, where I live. It also encompasses Barnston Island and communities around Howe Sound, Indian Arm and the western shore of Pitt Lake. The elected director represents Electoral Area A on the Metro Vancouver Board and TransLink’s Mayors’ Council, where regional decisions affecting local residents are made. Their responsibilities and areas of interest include: Public transit and regional transportation, including plans to extend SkyTrain to UBC. Planning for land use across the region. Regional parks, such as Pacific Spirit Regional Park and the Robert Point and Mann Point sites on Barnston Island. Affordable homes provided through Metro Vancouver Housing. Regional drinking water, waste services and air quality."
   },
   {
     "path": "issues.html",
