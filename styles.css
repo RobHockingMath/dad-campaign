@@ -28,3 +28,11 @@
 .entry-content:has(.issue-subnav){display:flow-root}
 @media(max-width:767px){.issue-subnav a{flex-basis:100%}.issue-callout{float:none;width:100%;margin:20px 0}}
 @media print{.issue-subnav{display:none}.issue-callout{float:none;width:100%;background:white;color:black;border:1px solid #777}}
+
+/* Shared David Hocking header and compact chronological archive */
+.contact-inner{justify-content:center;text-align:center}
+.contact-inner [data-contact]{min-width:0;overflow-wrap:anywhere}
+.site-description:empty{display:none}
+.newsletter{margin:28px 0 0;padding-bottom:0}
+.newsletter .newsletter-date{margin:0 0 12px}
+.newsletter .download-row{margin:12px 0 22px}
