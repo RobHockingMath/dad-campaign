@@ -4,7 +4,7 @@
 window.JASPER_CONFIG = {
   title: "Jasper, Bernese Mountain Dog & Neighbourhood Good Boy",
   tagline: "Dedicated to long walks and a friendlier neighbourhood",
-  email: "", // Add a real address to turn the top contact strip into an email link.
+  email: "ElectoralAreaADirector@metrovancouver.org", // Add a real address to turn the top contact strip into an email link.
   images: {
     portrait: "DadPortrait.jpg",
     about: "jasper-about.svg",
