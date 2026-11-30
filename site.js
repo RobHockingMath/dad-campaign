@@ -34,6 +34,7 @@
   });
   document.querySelectorAll('[data-site-tagline]').forEach(node => {
     if (config.tagline) node.textContent = config.tagline;
+    else node.remove();
   });
   if (typeof config.email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(config.email)) {
     document.querySelectorAll('[data-contact]').forEach(node => {
@@ -50,6 +51,8 @@
     img.addEventListener('error', () => { img.src = fallback; }, { once: true });
     img.src = new URL(path, root).href;
   });
+  document.querySelectorAll('.portrait-link').forEach(link => link.setAttribute('aria-label', 'David Hocking — home'));
+  document.querySelectorAll('.portrait-link img').forEach(img => { img.alt = 'David Hocking'; });
   const searchInput = document.querySelector('#site-search');
   const results = document.querySelector('#search-results');
   const status = document.querySelector('#search-status');
