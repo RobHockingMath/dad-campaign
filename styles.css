@@ -36,3 +36,8 @@
 .newsletter{margin:28px 0 0;padding-bottom:0}
 .newsletter .newsletter-date{margin:0 0 12px}
 .newsletter .download-row{margin:12px 0 22px}
+
+/* Centre the shared main navigation and keep the final callout below earlier ones. */
+.menu{justify-content:center;text-align:center}
+.issue-funding-heading{clear:both}
+.issue-callout-last{clear:both}
