@@ -53,6 +53,58 @@
   });
   document.querySelectorAll('.portrait-link').forEach(link => link.setAttribute('aria-label', 'David Hocking — home'));
   document.querySelectorAll('.portrait-link img').forEach(img => { img.alt = 'David Hocking'; });
+  // Keep the selected menu in the same viewport position across page navigation.
+  const navigationScrollKey = 'campaign-menu-scroll:' + root.pathname;
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey ||
+        event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest('#main-menu a, .issue-subnav a');
+    if (!link || link.hasAttribute('download') ||
+        (link.target && link.target !== '_self')) return;
+    const destination = new URL(link.href, window.location.href);
+    if (destination.origin !== window.location.origin || destination.hash) return;
+    if (destination.href === window.location.href) {
+      event.preventDefault();
+      return;
+    }
+    const selector = link.closest('.issue-subnav') ? '.issue-subnav' : '.nav-wrapper';
+    const anchor = document.querySelector(selector);
+    if (!anchor) return;
+    try {
+      sessionStorage.setItem(navigationScrollKey, JSON.stringify({
+        destination: destination.href,
+        selector,
+        offset: anchor.getBoundingClientRect().top,
+        scrollY: window.scrollY
+      }));
+    } catch (_) { /* Navigation still works if storage is disabled. */ }
+  });
+  try {
+    const saved = sessionStorage.getItem(navigationScrollKey);
+    if (saved) {
+      sessionStorage.removeItem(navigationScrollKey);
+      const position = JSON.parse(saved);
+      if (position.destination === window.location.href) {
+        let cancelled = false;
+        const cancel = () => { cancelled = true; };
+        const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+        const cleanup = () => events.forEach(type => window.removeEventListener(type, cancel));
+        events.forEach(type => window.addEventListener(type, cancel, { passive: true }));
+        const restore = () => {
+          if (cancelled) return;
+          const anchor = document.querySelector(position.selector);
+          const y = anchor
+            ? window.scrollY + anchor.getBoundingClientRect().top - position.offset
+            : position.scrollY;
+          window.scrollTo({ top: Math.max(0, y), behavior: 'instant' });
+        };
+        requestAnimationFrame(restore);
+        const finish = () => requestAnimationFrame(() => { restore(); cleanup(); });
+        if (document.readyState === 'complete') finish();
+        else window.addEventListener('load', finish, { once: true });
+      }
+    }
+  } catch (_) { /* Normal browser navigation remains available. */ }
   const searchInput = document.querySelector('#site-search');
   const results = document.querySelector('#search-results');
   const status = document.querySelector('#search-status');
