@@ -41,3 +41,6 @@
 .menu{justify-content:center;text-align:center}
 .issue-funding-heading{clear:both}
 .issue-callout-last{clear:both}
+
+/* Compact spacing for the Transportation priorities list only. */
+.transport-priorities > li{margin-bottom:.2em}
