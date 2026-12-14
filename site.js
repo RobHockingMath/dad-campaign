@@ -53,58 +53,102 @@
   });
   document.querySelectorAll('.portrait-link').forEach(link => link.setAttribute('aria-label', 'David Hocking — home'));
   document.querySelectorAll('.portrait-link img').forEach(img => { img.alt = 'David Hocking'; });
-  // Keep the selected menu in the same viewport position across page navigation.
-  const navigationScrollKey = 'campaign-menu-scroll:' + root.pathname;
-  document.addEventListener('click', event => {
-    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey ||
+  // Menu navigation swaps the main content in place, without a new document paint.
+  // Ordinary links, downloads and direct page loads still work as normal.
+  const menuLinks = '#main-menu a, .issue-subnav a';
+  const pageCache = new Map();
+  let navigationSequence = 0;
+  let pageNumber = 0;
+  let currentEntry = 'campaign-' + Date.now() + '-' + pageNumber;
+  const metadata = document.querySelector('meta[name="description"]');
+  function capturePage() {
+    return {
+      main: document.querySelector('#main-content'),
+      title: document.title,
+      description: metadata && metadata.content,
+      active: [...document.querySelectorAll('#main-menu a[aria-current]')].map(a => a.getAttribute('href')),
+      y: window.scrollY
+    };
+  }
+  function showPage(page, y, anchorSelector, offset, focusHref) {
+    const oldMain = document.querySelector('#main-content');
+    if (oldMain !== page.main) oldMain.replaceWith(page.main);
+    document.title = page.title;
+    if (metadata && page.description != null) metadata.content = page.description;
+    document.querySelectorAll('#main-menu a').forEach(a => {
+      if (page.active.includes(a.getAttribute('href'))) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+    if (focusHref) {
+      const target = [...document.querySelectorAll('.issue-subnav a')].find(a => a.getAttribute('href') === focusHref);
+      if (target) target.focus({ preventScroll: true });
+    }
+    const anchor = anchorSelector && document.querySelector(anchorSelector);
+    const top = anchor ? window.scrollY + anchor.getBoundingClientRect().top - offset : y;
+    // The DOM replacement and scroll adjustment occur in the same task, before paint.
+    window.scrollTo({ top: Math.max(0, top), behavior: 'instant' });
+  }
+  let canNavigate = false;
+  try {
+    history.replaceState({ ...history.state, campaignEntry: currentEntry }, '', location.href);
+    history.scrollRestoration = 'manual';
+    pageCache.set(currentEntry, capturePage());
+    canNavigate = true;
+  } catch (_) { /* Normal links are the fallback. */ }
+  document.addEventListener('click', async event => {
+    if (!canNavigate || event.defaultPrevented || event.button !== 0 || event.ctrlKey ||
         event.metaKey || event.shiftKey || event.altKey) return;
-    const link = event.target.closest('#main-menu a, .issue-subnav a');
+    const link = event.target instanceof Element && event.target.closest(menuLinks);
     if (!link || link.hasAttribute('download') ||
         (link.target && link.target !== '_self')) return;
-    const destination = new URL(link.href, window.location.href);
-    if (destination.origin !== window.location.origin || destination.hash) return;
-    if (destination.href === window.location.href) {
-      event.preventDefault();
-      return;
-    }
+    const destination = new URL(link.href, location.href);
+    if (destination.origin !== location.origin || destination.hash ||
+        !destination.pathname.startsWith(root.pathname)) return;
+    event.preventDefault();
+    const sequence = ++navigationSequence;
+    if (destination.href === location.href) return;
     const selector = link.closest('.issue-subnav') ? '.issue-subnav' : '.nav-wrapper';
-    const anchor = document.querySelector(selector);
-    if (!anchor) return;
+    const focusHref = selector === '.issue-subnav' && document.activeElement === link
+      ? link.getAttribute('href') : null;
     try {
-      sessionStorage.setItem(navigationScrollKey, JSON.stringify({
-        destination: destination.href,
-        selector,
-        offset: anchor.getBoundingClientRect().top,
-        scrollY: window.scrollY
-      }));
-    } catch (_) { /* Navigation still works if storage is disabled. */ }
-  });
-  try {
-    const saved = sessionStorage.getItem(navigationScrollKey);
-    if (saved) {
-      sessionStorage.removeItem(navigationScrollKey);
-      const position = JSON.parse(saved);
-      if (position.destination === window.location.href) {
-        let cancelled = false;
-        const cancel = () => { cancelled = true; };
-        const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
-        const cleanup = () => events.forEach(type => window.removeEventListener(type, cancel));
-        events.forEach(type => window.addEventListener(type, cancel, { passive: true }));
-        const restore = () => {
-          if (cancelled) return;
-          const anchor = document.querySelector(position.selector);
-          const y = anchor
-            ? window.scrollY + anchor.getBoundingClientRect().top - position.offset
-            : position.scrollY;
-          window.scrollTo({ top: Math.max(0, y), behavior: 'instant' });
-        };
-        requestAnimationFrame(restore);
-        const finish = () => requestAnimationFrame(() => { restore(); cleanup(); });
-        if (document.readyState === 'complete') finish();
-        else window.addEventListener('load', finish, { once: true });
-      }
+      const response = await fetch(destination.href, { credentials: 'same-origin' });
+      if (sequence !== navigationSequence) return;
+      if (!response.ok || response.redirected) throw new Error('Navigation response unavailable');
+      const incoming = new DOMParser().parseFromString(await response.text(), 'text/html');
+      if (sequence !== navigationSequence) return;
+      const main = incoming.querySelector('#main-content');
+      if (!main || !document.querySelector('#main-content')) throw new Error('Missing page content');
+      const page = {
+        main: document.importNode(main, true),
+        title: incoming.title,
+        description: incoming.querySelector('meta[name="description"]')?.content,
+        active: [...incoming.querySelectorAll('#main-menu a[aria-current]')].map(a => a.getAttribute('href')),
+        y: 0
+      };
+      const anchor = document.querySelector(selector);
+      const offset = anchor ? anchor.getBoundingClientRect().top : 0;
+      const y = window.scrollY;
+      pageCache.set(currentEntry, capturePage());
+      const nextEntry = 'campaign-' + Date.now() + '-' + (++pageNumber);
+      history.pushState({ campaignEntry: nextEntry }, '', destination.href);
+      currentEntry = nextEntry;
+      showPage(page, y, selector, offset, focusHref);
+      pageCache.set(currentEntry, capturePage());
+    } catch (_) {
+      if (sequence === navigationSequence) location.assign(destination.href);
     }
-  } catch (_) { /* Normal browser navigation remains available. */ }
+  });
+  window.addEventListener('popstate', event => {
+    if (!canNavigate) return;
+    ++navigationSequence;
+    const entry = event.state && event.state.campaignEntry;
+    if (entry === currentEntry) return;
+    const page = pageCache.get(entry);
+    if (!page) { location.reload(); return; }
+    pageCache.set(currentEntry, capturePage());
+    currentEntry = entry;
+    showPage(page, page.y);
+  });
   const searchInput = document.querySelector('#site-search');
   const results = document.querySelector('#search-results');
   const status = document.querySelector('#search-status');
@@ -145,7 +189,7 @@
     try {
       const url = new URL(window.location.href);
       url.searchParams.set('q', searchInput.value.trim());
-      history.replaceState(null, '', url);
+      history.replaceState(history.state, '', url);
     } catch (_) { /* Local file previews may restrict history updates. */ }
   });
 })();
